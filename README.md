@@ -1,13 +1,16 @@
-# SON VAPUR — Beşinci İskele
+# SON VAPUR — Unutulan Muhafızlar
 
-**Canlı site:** [YAYINDAN SONRA EKLE]
-> Canlı HTTPS linki olmadan proje değerlendirilmez. Yayımladıktan sonra linki bir tarayıcıda açıp oyunun yüklendiğini kontrol et ve buraya ekle.
+**Canlı site:** https://aliozgurcakmak.github.io/son-vapur/
+
+**Kaynak kod:** https://github.com/aliozgurcakmak/son-vapur
 
 **Yazar:** Ali Özgür Çakmak · 24MISY1038 · MISY2213 Web Design and Programming LAB
 
 > Bu hikâye kurmacadır. Kınalıada, Burgazada, Heybeliada ve Büyükada adları gerçektir; oyundaki iskeleler, yapılar, olaylar, sefer, saatler ve “İsimsiz Sefer” efsanesi bu oyun için uydurulmuştur. Gerçek bir tarih, tarife veya facia bilgisi sunulmaz.
 
 ## Fikir
+**v6–v8 (17 Aralık):** Oyun önsözle (Deniz kim, neden ve nasıl iskeleye geldi) ve yağmurlu şehir caddesinde başlar. Sağ üstte sıralı adım listesi her zaman "şimdi ne, sonra ne" yapılacağını gösterir. Vapur iki katlı bir şehir hattı vapurudur: alt salonda kırk sandalye ve büfe, orta merdiven, üst salonda Bizans eşyaları vitrini ve eski fotoğraflar, açık kıç güverte. Deniz'in modeli ve yürüme/koşma/bekleme animasyonları gerçekçi hâle getirildi.
+
 **v5 senaryosu (Unutulan Muhafızlar):** Efsaneye göre 1453'te adalarda nöbet tutan kırk Bizans muhafızının adları hiçbir deftere yazılmadı. Babaannesi Eleni Akritas'ı yeni kaybeden Deniz, son vapurla dört adadan muhafızların kayıtlarını toplar, Büyükada'da yokuştan Aya Yorgi'ye çıkar ve kaptanlarından özür dileyerek onları serbest bırakmaya çalışır. Yanlış söz ve iki yanlış bulmaca denemesi ölüm demektir. Ayrıntı: `docs/senaryo-v5.md`. (Kurmaca: yalnızca ada adları, Aya Yorgi ve 1453 fethi gerçektir.) Önceki sürümde: gece Adalar vapurunda uyanan Deniz, dört adada dört kaydı geri toplayarak eve dönmeye çalışıyordu. Gizem ve korku; Deniz'in iç sesinde kuru, alaycı bir mizah. **v4 (korku sürümü):** adalar evli, sokaklı, fenerli büyük köylere dönüştü. Karanlıkta **Silinmişler** dolaşır: ışığa giremezler, sesi duyarlar (koşanı uzaktan, yürüyeni yakından). Bir adanın kaydını alınca o adadakiler uyanır ve vapura kaçış başlar; yakalanırsan ani korku görüntüsü (jumpscare) çıkar ve iskelede yeniden başlarsın. Yeni senaryo: `docs/senaryo-v3.md`. 15–20 dakikada bitirilebilen, **üçüncü şahıs 3D** bir keşif oyunu: Deniz'i arkadan takip eden kamerayla yağmurlu şehir iskelesinden vapura biner, vapurda ve dört adada yürürsün. Sağ üstte dönen bir mini harita, sol üstte görev satırı ve hedefi gösteren ışık sütunu yol gösterir; sahneler arasında kısa, atlanabilir bir vapur yolculuğu ara sahnesi oynar. Her iskelede önceki bir yolcunun (S.) bıraktığı isteğe bağlı bir not saklıdır (5 not). WebGL çalışmayan cihazlarda oyun otomatik olarak illüstrasyonlu tıklamalı moda geçer. Hedef kitle: ders hocası ve korku oyunu seven sınıf arkadaşları. Ana hedef: oyuncunun oyunu baştan sona bitirmesi.
 
 ## İmza etkileşim
@@ -129,6 +132,6 @@ Proje Claude (Anthropic) ile, kısa bir keşif akışıyla başladı: hedef kitl
 Kod açıklaması için: `goTo()` (sahne geçişi), `storage.saveGame/loadGame` (kayıt) ve `takeReward()` içindeki “bayrak animasyondan önce” satırı (scare'in bir kez çalışması).
 
 ## Sergi metni
-**SON VAPUR — Beşinci İskele.** Gece Adalar vapurunda dört adadan kimliğine ait kayıtları toplayarak eve dönmeye çalıştığın interaktif korku hikâyesi.
+**SON VAPUR — Unutulan Muhafızlar.** Son vapurla dört adadan kırk Bizans muhafızının kayıtlarını toplayıp Büyükada'da Aya Yorgi yokuşuna çıktığın, üçüncü şahıs 3D korku oyunu (kurmaca).
 
 **Sergi sorusu:** Pusula odası hangi adadadır? **Cevap:** Heybeliada.
