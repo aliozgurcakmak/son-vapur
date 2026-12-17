@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SON VAPUR — Unutulan Muhafızlar</title>
+  <meta name="description" content="Gece Adalar vapurunda dört adadan kimliğine ait kayıtları toplayarak eve dönmeye çalıştığın kurmaca, etkileşimli bir korku hikâyesi.">
+  <meta name="theme-color" content="#07131C">
+  <meta property="og:title" content="SON VAPUR — Unutulan Muhafızlar">
+  <meta property="og:description" content="Gece Adalar vapurunda kimliğini geri almaya çalıştığın kurmaca, etkileşimli bir korku hikâyesi.">
+  <meta property="og:image" content="images/cover-ferry.svg">
+  <link rel="icon" href="images/item-ticket.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <noscript><p class="noscript">Bu oyun JavaScript gerektirir. Lütfen JavaScript'i açıp yerel bir sunucu üzerinden çalıştır (README'ye bak).</p></noscript>
+
+  <!-- GİRİŞ EKRANI -->
+  <section id="screen-title" class="screen title-screen" aria-labelledby="game-title">
+    <img class="title-cover" src="images/cover-ferry.svg" alt="Gece, yağmurlu, boş bir iskelede bekleyen eski bir yolcu vapuru; tek bir amber kamara ışığı.">
+    <div class="fog fog-a" aria-hidden="true"></div>
+    <div class="fog fog-b" aria-hidden="true"></div>
+    <div class="title-panel">
+      <p class="board-line" aria-hidden="true">ADALAR — SON SEFER</p>
+      <h1 id="game-title" class="game-title">SON VAPUR <span>Unutulan Muhafızlar</span></h1>
+      <p id="title-blurb" class="blurb"></p>
+
+      <div class="warning-card" role="note" aria-labelledby="warning-title">
+        <h2 id="warning-title" class="warning-title">Kurmaca ve korku uyarısı</h2>
+        <p id="warning-text"></p>
+      </div>
+
+      <fieldset class="fear-choice">
+        <legend>Korku düzeyi</legend>
+        <label class="radio-ticket"><input type="radio" name="fear" value="standard" checked> <span><strong>Standart korku</strong><small>Üç kısa ani görüntü, kısık ses.</small></span></label>
+        <label class="radio-ticket"><input type="radio" name="fear" value="low"> <span><strong>Düşük korku</strong><small>Ani sıçrama yok; yavaş gölgeler.</small></span></label>
+      </fieldset>
+
+      <div class="title-actions">
+        <button id="btn-start" class="btn btn-primary btn-large" type="button">Başla</button>
+        <button id="btn-continue" class="btn btn-large" type="button" disabled>Devam Et</button>
+        <button id="btn-title-sound" class="btn btn-ghost btn-sound-hint" type="button" aria-pressed="false">Sesi aç (önerilir)</button>
+        <button id="btn-howto" class="btn btn-ghost" type="button">Nasıl oynanır</button>
+      </div>
+      <p class="title-tip">Kulaklıkla, ışıklar kapalıyken ve sesi açarak oyna. Korkunun yarısı seste.</p>
+      <p id="title-status" class="title-status" role="status" aria-live="polite"></p>
+    </div>
+
+    <aside id="credits" class="credits" aria-label="Jenerik">
+      <p id="credits-text"></p>
+      <button id="btn-credits-close" class="btn btn-small btn-ghost" type="button" aria-label="Jeneriği kapat">Kapat</button>
+    </aside>
+  </section>
+
+  <!-- OYUN EKRANI -->
+  <section id="screen-game" class="screen game-screen" hidden>
+    <header class="statusbar">
+      <div class="loc">
+        <h2 id="loc-name" class="loc-name" tabindex="-1"></h2>
+        <span id="loc-sub" class="loc-sub"></span>
+      </div>
+      <p class="record-count"><span class="sr-only">Toplanan kayıtlar: </span><span id="record-count">0/4</span><span aria-hidden="true"> kayıt</span></p>
+      <nav class="bar-actions" aria-label="Oyun kontrolleri">
+        <button id="btn-journal" class="btn btn-bar" type="button" aria-expanded="false" aria-controls="journal" aria-keyshortcuts="J">Defter <kbd class="k" aria-hidden="true">J</kbd></button>
+        <button id="btn-narr-open" class="btn btn-bar only-3d" type="button" aria-keyshortcuts="N">Anlatım <kbd class="k" aria-hidden="true">N</kbd></button>
+        <button id="btn-sound" class="btn btn-bar" type="button" aria-pressed="false">Ses: kapalı</button>
+        <button id="btn-pause" class="btn btn-bar" type="button" aria-keyshortcuts="P">Duraklat <kbd class="k" aria-hidden="true">P</kbd></button>
+        <button id="btn-settings" class="btn btn-bar" type="button">Ayarlar</button>
+      </nav>
+    </header>
+
+    <div class="stage-wrap">
+      <div id="stage" class="stage">
+        <canvas id="world" class="world" tabindex="0" aria-label="Üçüncü şahıs oyun alanı. W A S D veya ok tuşlarıyla yürü, Shift ile koş, Z ve X ile ya da sürükleyerek kamerayı çevir, E ile incele. Aynı nesneler aşağıdaki İncele listesinde de var."></canvas>
+        <img id="scene-img" class="scene-img" src="images/ferry-salon.svg" alt="">
+        <div class="fog fog-a" aria-hidden="true"></div>
+        <div id="scene-fx" class="scene-fx" aria-hidden="true"></div>
+        <div id="hotspots" class="hotspots"></div>
+        <div id="world-labels" class="world-labels" aria-hidden="true"></div>
+        <div id="objective" class="objective" hidden><span class="obj-label">GÖREV</span><span id="objective-text"></span><span class="obj-notes" title="Eski yolcu notları">Not <span id="notes-count">0/5</span></span></div>
+        <button id="minimap-btn" class="minimap-btn" type="button" aria-expanded="false" aria-controls="bigmap" aria-label="Haritayı büyüt (M)"><canvas id="minimap" class="minimap" aria-hidden="true"></canvas><span class="mm-key" aria-hidden="true">M</span></button>
+        <div id="bigmap" class="bigmap" hidden role="dialog" aria-label="Büyük harita"><canvas id="bigmap-canvas" class="bigmap-canvas" aria-hidden="true"></canvas><p class="bigmap-legend"><span class="lg lg-you">Sen</span><span class="lg lg-obj">İncelenecek</span><span class="lg lg-seen">İncelendi</span><span class="lg lg-exit">Çıkış</span><span class="lg lg-goal">Görev</span></p><button id="bigmap-close" class="btn btn-bar" type="button">Haritayı kapat (M)</button></div>
+        <div id="jumpscare" class="jumpscare" hidden aria-hidden="true"><svg viewBox="0 0 400 400" class="js-face"><defs><radialGradient id="jsg" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#cfc8bb"/><stop offset=".45" stop-color="#7d746a"/><stop offset=".8" stop-color="#231c18"/><stop offset="1" stop-color="#000"/></radialGradient><radialGradient id="jss" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000"/><stop offset=".7" stop-color="#050302"/><stop offset="1" stop-color="#2a201b" stop-opacity="0"/></radialGradient><filter id="jsw" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="18"/></filter><filter id="jsn"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0"/></filter></defs><rect width="400" height="400" fill="#000"/><g filter="url(#jsw)"><path d="M200 6 C 268 8 292 96 288 196 C 284 300 250 398 200 398 C 150 398 116 300 112 196 C 108 96 132 8 200 6 Z" fill="url(#jsg)"/><ellipse cx="160" cy="150" rx="34" ry="52" fill="url(#jss)"/><ellipse cx="240" cy="150" rx="34" ry="52" fill="url(#jss)"/><path d="M168 236 C 182 222 218 222 232 236 C 246 290 232 382 200 392 C 168 382 154 290 168 236 Z" fill="#000"/><path d="M176 244 C 190 236 210 236 224 244" stroke="#6b1f18" stroke-width="3" fill="none" opacity=".7"/><path d="M196 186 l-6 30 l10 4 M150 108 C 160 100 172 100 182 108 M218 108 C 228 100 240 100 250 108" stroke="#2b221d" stroke-width="3" fill="none" opacity=".6"/></g><circle cx="163" cy="158" r="3.2" fill="#f4eee2"/><circle cx="237" cy="158" r="3.2" fill="#f4eee2"/><g stroke="#050403" stroke-width="7" stroke-linecap="round" fill="none" opacity=".95" filter="url(#jsw)"><path d="M150 0 C 140 60 128 120 120 230"/><path d="M178 0 C 170 50 150 90 146 170"/><path d="M226 0 C 232 60 250 100 256 180"/><path d="M252 0 C 262 70 276 140 282 250"/><path d="M200 0 C 196 30 190 50 184 90"/></g><path d="M163 200 l-2 40 M238 202 l2 34" stroke="#1a1411" stroke-width="2.5" opacity=".7"/><rect width="400" height="400" filter="url(#jsn)" opacity=".5"/></svg></div>
+        <div id="danger-vignette" class="danger-vignette" aria-hidden="true"></div>
+        <div id="stamina" class="stamina" aria-hidden="true"><span></span></div>
+        <p id="alert-toast" class="alert-toast" role="status" hidden></p>
+        <div id="talk" class="talk" hidden><p class="talk-who" id="talk-who"></p><p class="talk-text" id="talk-text" aria-live="polite"></p><button id="talk-next" class="btn btn-mini" type="button">Devam <kbd class="k" aria-hidden="true">E</kbd></button></div>
+        <div id="voyage-cap" class="voyage-cap" hidden><p id="voyage-text" aria-live="polite"></p><button id="voyage-skip" class="btn btn-bar" type="button">Geç (E)</button></div>
+        <p id="world-prompt" class="world-prompt" hidden><kbd>E</kbd> <span class="wp-text"></span></p>
+        <figure id="arrival" class="arrival" hidden><img id="arrival-img" src="images/ferry-salon.svg" alt=""><figcaption id="arrival-cap"></figcaption></figure>
+        <p class="controls-help" aria-hidden="true">WASD / oklar: yürü · Shift: koş · Z X / sürükle: kamera · E: incele · M: harita</p>
+        <div id="touch-controls" class="touch-controls" aria-label="Dokunmatik kontroller">
+          <div class="dpad">
+            <button type="button" class="tc tc-f" data-move="f" aria-label="İleri">▲</button>
+            <button type="button" class="tc tc-l" data-move="l" aria-label="Sol">◀</button>
+            <button type="button" class="tc tc-r" data-move="r" aria-label="Sağ">▶</button>
+            <button type="button" class="tc tc-b" data-move="b" aria-label="Geri">▼</button>
+          </div>
+          <div class="tc-right">
+            <button type="button" class="tc" data-rot="1" aria-label="Kamerayı sola çevir">⟲</button>
+            <button type="button" class="tc tc-act" id="tc-act" aria-label="Etkileşim">E</button>
+            <button type="button" class="tc" data-rot="-1" aria-label="Kamerayı sağa çevir">⟳</button>
+          </div>
+        </div>
+        <div id="scare-layer" class="scare-layer" aria-hidden="true"></div>
+        <div id="prologue" class="prologue" hidden role="dialog" aria-modal="true" aria-labelledby="pro-text">
+          <div class="pro-inner">
+            <p id="pro-kicker" class="pro-kicker">ÖNSÖZ</p>
+            <p id="pro-who" class="pro-who" hidden>Deniz (içinden)</p>
+            <p id="pro-text" class="pro-text" aria-live="polite"></p>
+            <div class="pro-btns"><button type="button" id="pro-next" class="btn btn-primary">Devam</button><button type="button" id="pro-skip" class="btn">Önsözü geç</button></div>
+            <p class="pro-hint" aria-hidden="true">Enter: devam · Esc: geç</p>
+          </div>
+        </div>
+        <div id="chapter" class="chapter" hidden aria-live="polite"><p class="ch-num"></p><p class="ch-name"></p><p class="ch-quote"></p></div>
+        <div id="death" class="death" hidden aria-live="assertive"><p class="death-title">ÖLDÜN</p><p class="death-sub">Adını unutturamadılar. Henüz.</p></div>
+        <div id="hud5" class="hud5">
+          <p id="mission" class="mission" hidden></p>
+          <div id="subs" class="subs" aria-live="polite"></div>
+          <div id="banner" class="banner" hidden><p class="banner-title"></p><p class="banner-sub"></p></div>
+          <div id="area-title" class="area-title" hidden aria-hidden="true"><p class="at-name"></p><p class="at-sub"></p></div>
+          <p class="mm-notes" aria-hidden="true">Not <span id="notes-count2">0/5</span></p>
+          <div id="steps" class="steps" aria-label="Görev adımları" hidden></div>
+          <p class="hud-keys" aria-hidden="true"><kbd>G</kbd> görev <kbd>N</kbd> anlatım <kbd>M</kbd> harita <kbd>J</kbd> defter</p>
+          <div class="grain" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+
+    <section id="narration" class="narration" aria-label="Anlatım">
+      <div class="narr-head">
+        <span class="narr-title" aria-hidden="true">Anlatım</span>
+        <button id="btn-objects" class="btn btn-mini" type="button" aria-expanded="false">Nesne listesi</button>
+        <button id="btn-narr" class="btn btn-mini" type="button" aria-expanded="true" aria-controls="narr-body">Küçült</button>
+        <button id="btn-narr-close" class="btn btn-mini" type="button">Kapat (N)</button>
+      </div>
+      <div id="narr-body" class="narr-body">
+        <p id="announce" class="announce"></p>
+        <div id="narration-text" class="narration-text" aria-live="polite"></div>
+      </div>
+      <div id="actions" class="actions"></div>
+    </section>
+
+    <aside id="journal" class="journal" aria-labelledby="journal-title" hidden>
+      <div class="journal-head">
+        <h2 id="journal-title">Defter</h2>
+        <button id="btn-journal-close" class="btn btn-small btn-ghost" type="button">Kapat</button>
+      </div>
+      <div class="journal-body">
+        <h3>Kayıtlar</h3>
+        <ul id="inventory" class="inventory"></ul>
+        <h3>Notlar</h3>
+        <div id="journal-entries" class="journal-entries"></div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- SON EKRANI -->
+  <section id="screen-ending" class="screen ending-screen" hidden aria-labelledby="ending-title">
+    <img id="ending-img" class="ending-img" src="images/fifth-pier.svg" alt="">
+    <div class="ending-panel">
+      <p id="ending-kind" class="board-line"></p>
+      <h2 id="ending-title" class="ending-title" tabindex="-1"></h2>
+      <div id="ending-text" class="ending-text"></div>
+      <p id="ending-last" class="ending-last"></p>
+      <p id="ending-extra" class="ending-extra"></p>
+      <p id="ending-summary" class="small"></p>
+      <p id="ending-notes" class="small ending-notes"></p>
+      <div class="title-actions">
+        <button id="btn-retry-final" class="btn btn-primary" type="button">Finali yeniden dene</button>
+        <button id="btn-to-title" class="btn" type="button">Başlangıca dön</button>
+        <button id="btn-new-game" class="btn btn-ghost" type="button">Kaydı sıfırla ve yeniden oyna</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GENEL DİYALOG -->
+  <div id="dialog-root" class="dialog-backdrop" hidden>
+    <div id="dialog" class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+      <button id="dialog-close" class="btn btn-small btn-ghost dialog-close" type="button">Kapat <span aria-hidden="true">(Esc)</span></button>
+      <div id="dialog-body" class="dialog-body"></div>
+    </div>
+  </div>
+
+  <script src="js/oyun.bundle.js" defer></script>
+</body>
+</html>
